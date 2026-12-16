@@ -2,6 +2,8 @@ import { Box, createShapeId, toRichText, type Editor } from 'tldraw'
 import { explainKeyFor } from './lib/ai'
 import { cacheSet } from './lib/cache'
 import { suggestDomains, toPlotSpec, verifyExplain } from './lib/mathcheck'
+import { parseFnInput, suggestDomainsMulti, round2, type GraphFn } from './lib/graphmath'
+import { createMatrix } from './actions'
 import type { ExplainResult, MathKind } from './lib/types'
 
 interface DemoProblem {
@@ -139,6 +141,8 @@ export async function loadDemo(editor: Editor): Promise<void> {
         note: spec.note,
         view: [],
         home: [dom.x[0], dom.x[1], dom.y[0], dom.y[1]].map((n) => Math.round(n * 100) / 100),
+        fns: [{ expr: spec.fn, kind: spec.fnType, tex: QUADRATIC.latex }],
+        poi: true,
       },
     })
     place(420, -110, GRAPH.w, GRAPH.h)
@@ -162,10 +166,46 @@ export async function loadDemo(editor: Editor): Promise<void> {
   place(960, -110, STEPS.w, STEPS.h)
 
   // Row 2: try it yourself. Plot it always works offline; Explain is cached for the first three.
-  label(0, 400, 'Your turn: click an equation, then press Plot it or Explain')
+  label(0, 400, 'Your turn: pick one, press Plot it')
   equation(PARABOLA, 0, 450)
   equation(SQUARE, 0, 600)
   equation(CIRCLE, 0, 750)
+
+  // Row 3: the maths toolkit. Two matrices to add or multiply, and several functions on one graph.
+  label(420, 400, 'Shift-click both, then Add or Multiply')
+  const m = (name: string, cells: string[][], x: number, y: number) => {
+    const id = createMatrix(editor, { name, cells, at: { x: ox + x, y: oy + y } })
+    const b = editor.getShapePageBounds(id)
+    if (b) made.push(b)
+  }
+  m('A', [['1', '2'], ['3', '4']], 420, 450)
+  m('B', [['0', '1'], ['1', '0']], 420, 650)
+
+  const demoFns: GraphFn[] = ['x^2 - 4', 'x + 2'].flatMap((t) => {
+    const r = parseFnInput(t)
+    return 'fn' in r ? [r.fn] : []
+  })
+  if (demoFns.length > 0) {
+    const d = suggestDomainsMulti(demoFns, GRAPH.w, GRAPH.h - 74)
+    editor.createShape({
+      id: createShapeId(),
+      type: 'graph',
+      x: ox + 960,
+      y: oy + 400,
+      props: {
+        ...GRAPH,
+        fn: demoFns[0].expr,
+        fnType: demoFns[0].kind,
+        label: demoFns[0].tex,
+        note: 'Roots and intersections are marked.',
+        view: [],
+        home: [d.x[0], d.x[1], d.y[0], d.y[1]].map(round2),
+        fns: demoFns,
+        poi: true,
+      },
+    })
+    place(960, 400, GRAPH.w, GRAPH.h)
+  }
 
   // Leave room on the right for tldraw's style panel so it never covers the examples.
   const all = Box.Common(made)

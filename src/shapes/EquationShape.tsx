@@ -19,6 +19,8 @@ declare module 'tldraw' {
 
 export type EquationShape = TLShape<'equation'>
 
+export const EDIT_EQUATION_EVENT = 'chalkmind:edit-equation'
+
 const KIND_LABEL: Record<EquationProps['kind'], string> = {
   equation: 'Equation',
   function: 'Function',
@@ -71,6 +73,22 @@ export class EquationShapeUtil extends BaseBoxShapeUtil<EquationShape> {
 
   override canResize() {
     return false
+  }
+
+  /** Double-click, or Enter on a selected equation, opens the equation editor (the board owns the dialog). */
+  override canEdit(shape: EquationShape) {
+    return !shape.props.loading
+  }
+
+  override onEditStart(shape: EquationShape) {
+    window.dispatchEvent(new CustomEvent(EDIT_EQUATION_EVENT, { detail: { id: shape.id } }))
+    // The dialog is the editor; leave tldraw's own text-editing state straight away.
+    queueMicrotask(() => this.editor.setEditingShape(null))
+  }
+
+  override onDoubleClick(shape: EquationShape) {
+    if (shape.props.loading) return
+    window.dispatchEvent(new CustomEvent(EDIT_EQUATION_EVENT, { detail: { id: shape.id } }))
   }
 
   override component(shape: EquationShape) {

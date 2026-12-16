@@ -1,5 +1,5 @@
 import { Box, useEditor, useValue } from 'tldraw'
-import { FlaskConical, Maximize, Minus, Plus } from 'lucide-react'
+import { FlaskConical, Keyboard, Maximize, Minus, Plus } from 'lucide-react'
 import { Shimmer } from '../shapes/shared'
 
 /** Shimmer drawn over the ink while the AI reads it. */
@@ -24,7 +24,7 @@ export function InkBusy({ bounds }: { bounds: Box | null }) {
   )
 }
 
-export function ZoomPill() {
+export function ZoomPill({ onHelp }: { onHelp: () => void }) {
   const editor = useEditor()
   const zoom = useValue('zoom', () => Math.round(editor.getZoomLevel() * 100), [editor])
   const anim = { animation: { duration: 220 } }
@@ -39,6 +39,9 @@ export function ZoomPill() {
       </button>
       <button type="button" className="cm-btn cm-btn-ghost" aria-label="Fit board to screen" title="Fit to screen" onClick={() => editor.zoomToFit(anim)}>
         <Maximize size={15} />
+      </button>
+      <button type="button" className="cm-btn cm-btn-ghost" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onClick={onHelp}>
+        <Keyboard size={16} />
       </button>
     </div>
   )

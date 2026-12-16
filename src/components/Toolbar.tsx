@@ -4,11 +4,14 @@ import {
   ArrowUpRight,
   Circle,
   Eraser,
+  Grid3x3,
   Hand,
   LassoSelect,
+  LineChart,
   Minus,
   MousePointer2,
   Pencil,
+  Pi,
   Redo2,
   Shapes,
   Square,
@@ -41,7 +44,19 @@ function Tool(props: {
   )
 }
 
-export function Toolbar({ lassoActive, onLasso }: { lassoActive: boolean; onLasso: () => void }) {
+export function Toolbar({
+  lassoActive,
+  onLasso,
+  onMatrix,
+  onEquation,
+  onGraph,
+}: {
+  lassoActive: boolean
+  onLasso: () => void
+  onMatrix: () => void
+  onEquation: () => void
+  onGraph: () => void
+}) {
   const editor = useEditor()
   const tool = useValue('tool', () => editor.getCurrentToolId(), [editor])
   const canUndo = useValue('canUndo', () => editor.getCanUndo(), [editor])
@@ -86,7 +101,7 @@ export function Toolbar({ lassoActive, onLasso }: { lassoActive: boolean; onLass
       <Tool label="Pen" shortcut="D" active={active('draw')} onClick={() => use('draw')}>
         <Pencil size={19} />
       </Tool>
-      <Tool label="Eraser" shortcut="E" active={active('eraser')} onClick={() => use('eraser')}>
+      <Tool label="Eraser" shortcut="X" active={active('eraser')} onClick={() => use('eraser')}>
         <Eraser size={19} />
       </Tool>
       <Tool label="Text" shortcut="T" active={active('text')} onClick={() => use('text')}>
@@ -116,6 +131,16 @@ export function Toolbar({ lassoActive, onLasso }: { lassoActive: boolean; onLass
       <div className="cm-sep" />
       <Tool label="Lasso: loop your handwriting to select it" active={lassoActive} onClick={onLasso}>
         <LassoSelect size={19} />
+      </Tool>
+      <div className="cm-sep" />
+      <Tool label="Insert matrix" shortcut="M" onClick={onMatrix}>
+        <Grid3x3 size={19} />
+      </Tool>
+      <Tool label="Insert equation" shortcut="E" onClick={onEquation}>
+        <Pi size={19} />
+      </Tool>
+      <Tool label="Insert graph" shortcut="G" onClick={onGraph}>
+        <LineChart size={19} />
       </Tool>
       <div className="cm-sep" />
       <Tool label="Undo" shortcut="Ctrl Z" disabled={!canUndo} onClick={() => editor.undo()}>

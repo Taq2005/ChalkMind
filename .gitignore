@@ -5,3 +5,4 @@ dist
 .env.local
 *.log
 public/tldraw-assets
+public/mathlive-fonts

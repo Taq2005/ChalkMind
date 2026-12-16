@@ -19,3 +19,15 @@ for (const dir of ['fonts', 'icons', 'translations', 'embed-icons']) {
   cpSync(join(from, dir), join(to, dir), { recursive: true })
 }
 console.log('[chalkmind] copied tldraw assets to public/tldraw-assets')
+
+// MathLive (the equation editor) also loads its fonts at runtime; serve them ourselves too.
+const mlFrom = join(root, 'node_modules', 'mathlive', 'fonts')
+const mlTo = join(root, 'public', 'mathlive-fonts')
+if (existsSync(mlFrom)) {
+  rmSync(mlTo, { recursive: true, force: true })
+  mkdirSync(mlTo, { recursive: true })
+  cpSync(mlFrom, mlTo, { recursive: true })
+  console.log('[chalkmind] copied MathLive fonts to public/mathlive-fonts')
+} else {
+  console.warn('[chalkmind] mathlive is not installed yet; skipping its font copy.')
+}

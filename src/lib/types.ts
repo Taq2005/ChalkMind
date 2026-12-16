@@ -1,9 +1,14 @@
 export type MathKind = 'equation' | 'function' | 'expression'
 
+/** What handwriting conversion can detect. */
+export type ConvertKind = MathKind | 'matrix'
+
 export interface ConvertResult {
   latex: string
   plainExpression: string
-  type: MathKind
+  type: ConvertKind
+  /** Only for type "matrix": the cells row by row, as the teacher wrote them ("1", "-2", "1/2"). */
+  rows?: string[][]
 }
 
 export interface Step {
