@@ -36,16 +36,6 @@ So teachers lose time **switching tools**, students lose the **flow** of the les
 ## 💡 The idea
 
 **Keep writing by hand. Let the board do the rest.**
-
-```mermaid
-flowchart LR
-    A[Write by hand] --> B[Loop it with the lasso]
-    B --> C[Real equation]
-    C --> D[Plot it]
-    C --> E[Explain it]
-    C --> F[Check it]
-    E --> G[Verified by math.js]
-```
 And the one rule that makes it trustworthy:
 
 > ### 🛡️ The AI never has the last word on maths.
